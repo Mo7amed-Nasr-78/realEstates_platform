@@ -1,10 +1,12 @@
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+
 function Modal({ children }) {
     return (
-        <div className="fixed top-0 left-0 w-screen h-screen flex items-center justify-center bg-(--bg-color)/75 z-300 px-4 sm:px-0">
-            <div className="relative w-full h-11/12 max-h-11/12 flex flex-col items-center sm:justify-center overflow-y-scroll scrollbar-none">
-                { children }
-            </div>
-        </div>
+        <Dialog open>
+            <DialogContent showCloseButton={false} className="max-h-[92vh] max-w-5xl overflow-y-auto border-0 bg-transparent p-0 shadow-none">
+                {children}
+            </DialogContent>
+        </Dialog>
     )
 }
 

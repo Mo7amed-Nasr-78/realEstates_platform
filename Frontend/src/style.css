@@ -3,7 +3,40 @@
 @import url("https://fonts.googleapis.com/css2?family=Delicious+Handrawn&display=swap");
 @import "tailwindcss";
 
+@theme inline {
+	--color-background: var(--bg-color);
+	--color-foreground: var(--primary-text);
+	--color-card: var(--secondary-color);
+	--color-card-foreground: var(--primary-text);
+	--color-primary: var(--primary-color);
+	--color-primary-foreground: var(--black-color);
+	--color-secondary: var(--secondary-color);
+	--color-muted: var(--secondary-color);
+	--color-muted-foreground: var(--secondary-text);
+	--color-border: rgb(255 255 255 / 0.12);
+	--color-input: rgb(255 255 255 / 0.15);
+	--color-ring: var(--primary-color);
+	--radius-lg: 1rem;
+	--radius-md: calc(1rem - 2px);
+	--radius-sm: calc(1rem - 4px);
+}
+
 @theme {
+	--color-background: #292c33;
+	--color-foreground: #fcfeff;
+	--color-card: #384054;
+	--color-card-foreground: #fcfeff;
+	--color-primary: #51c206;
+	--color-primary-foreground: #252422;
+	--color-secondary: #384054;
+	--color-muted: #384054;
+	--color-muted-foreground: #b9bbbd;
+	--color-border: rgb(255 255 255 / 0.12);
+	--color-input: rgb(255 255 255 / 0.15);
+	--color-ring: #51c206;
+	--radius-lg: 1rem;
+	--radius-md: calc(1rem - 2px);
+	--radius-sm: calc(1rem - 4px);
 
 	/* Breakpoints */
 	/* --breakpoint-xs: px; */

@@ -1,96 +1,231 @@
-import { useEffect } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+	Link,
+	useLocation,
+	useNavigate,
+	useSearchParams,
+} from "react-router-dom";
 import { useProps } from "../../components/PropsProvider";
 import Alert from "../../components/Alert";
 import axios from "axios";
 import Loader from "../../components/Loader";
 
-
 function Resetpassword() {
+	const [showPassword, setShowPassword] = useState(false);
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const location = useLocation();
+	const navigate = useNavigate();
+	const { user, isLoading } = useProps();
 
-    const location = useLocation();
-    const navigate = useNavigate();
-    const { user, isLoading } = useProps();
+	// token extracting
+	const [searchParams] = useSearchParams();
+	const hasToken = searchParams.has("e");
+	const token = searchParams.get("e");
 
-    // token extracting
-    const [ searchParams ] = useSearchParams();
-    const hasToken = searchParams.has('e');
-    const token = searchParams.get('e');
-
-    useEffect(() => {
+	useEffect(() => {
 		if (user) {
-			navigate('/');
+			navigate("/");
 		}
 
-        if (!hasToken || !token) {
-            navigate('/');
-        }
-	}, [user]);
-    
-    useEffect(() => {
-        if (location.state?.message) {
-            Alert('success', location.state.message);
-        }
-    }, [location.state]);
+		if (!hasToken || !token) {
+			navigate("/");
+		}
+	}, [hasToken, navigate, token, user]);
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-        event.target.lastChild.disabled = true; 
-    
-        const newPass = event.target['newPass'].value;
-        const confirmPass = event.target['confirmPass'].value;
+	useEffect(() => {
+		if (location.state?.message) {
+			Alert("success", location.state.message);
+		}
+	}, [location.state]);
 
-        if (!newPass || !confirmPass) {
-            Alert('warning', 'please enter all fields first');
-            event.target.lastChild.disabled = false; 
-            event.target.reset();
-            return;
-        }
+	const handleSubmit = async (event) => {
+		event.preventDefault();
+		const submitButton = event.currentTarget.querySelector(
+			'button[type="submit"]',
+		);
+		submitButton.disabled = true;
 
-        if (newPass !== confirmPass) {
-            Alert('warning', 'password is\'t identical');
-            event.target.lastChild.disabled = false; 
-            event.target.reset();
-            return;
-        }
+		const newPass = event.target["newPass"].value;
+		const confirmPass = event.target["confirmPass"].value;
 
-        try {
-            const { data: { redirectUrl, message } } = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/users/resetpassword`, { newPass, confirmPass, token });
-            navigate(redirectUrl, { state: { message } });
-        } catch (err) {
-            Alert('error', err.response?.data?.message);
-        } 
+		if (!newPass || !confirmPass) {
+			Alert("warning", "please enter all fields first");
+			submitButton.disabled = false;
+			event.target.reset();
+			return;
+		}
 
-        event.target.reset();
-        event.target.lastChild.disabled = false;
-    }
+		if (newPass !== confirmPass) {
+			Alert("warning", "password isn't identical");
+			submitButton.disabled = false;
+			event.target.reset();
+			return;
+		}
 
-    if (isLoading) return <Loader />;
+		try {
+			const {
+				data: { redirectUrl, message },
+			} = await axios.post(
+				`${import.meta.env.VITE_BACKEND_URL}/api/users/resetpassword`,
+				{ newPass, confirmPass, token },
+			);
+			navigate(redirectUrl, { state: { message } });
+		} catch (err) {
+			Alert("error", err.response?.data?.message);
+		}
 
-    return (
-        <section className="w-full h-screen flex items-center justify-center lg:justify-between bg-(--bg-color)">
-            <div className="w-full md:w-3/4 lg:w-1/2 h-full flex flex-col items-center justify-center px-5 md:px-10 lg:px-14 xl:px-20">
-                <h1 className="text-4xl sm:text-6xl md:text-5xl font-Playfair text-(--primary-text) capitalize font-semibold mb-3 text-center">reset password</h1>
-                <h3 className="w-full md:w-[90%] xl:w-[80%] font-Plus-Jakarta-Sans text-base md:text-lg font-light text-(--secondary-text) text-center mb-6 capitalize">secure your account and get back to exploring your dream home.</h3>
-                <form onSubmit={handleSubmit} className="w-full flex flex-col items-start mb-4">
-                    <label htmlFor="newPass" className="font-Plus-Jakarta-Sans text-lg sm:text-xl font-normal text-(--primary-text) capitalize mb-2">new password:</label>
-                    <input type="password" name="newPass" id="newPass" placeholder="Enter Your New Password" className="h-13 w-full rounded-[20px] px-4 sm:px-6 bg-[#676e80bd]/25 text-lg text-(--primary-text) placeholder:font-light placeholder:text-(--tertiary-color) mb-4 focus:outline-2 focus:outline-(--primary-color)" autoComplete="false"/>
-                    <label htmlFor="confirmPass" className="font-Plus-Jakarta-Sans text-lg sm:text-xl font-normal text-(--primary-text) capitalize mb-2">confirm password:</label>
-                    <input type="password" name="confirmPass" id="confirmPass" placeholder="Enter Your Confirm Password" className="h-13 w-full rounded-[20px] px-4 sm:px-6 bg-[#676e80bd]/25 text-lg text-(--primary-text) placeholder:font-light placeholder:text-(--tertiary-color)  mb-6 focus:outline-2 focus:outline-(--primary-color)" autoComplete="false"/>
-                    <button type="submit" className="w-full px-10 py-2.5 sm:py-3 rounded-[20px] bg-(--primary-color) text-lg sm:text-xl font-Playfair font-bold capitalize text-(--black-color) cursor-pointer transition duration-300 ease-in-out hover:scale-95">continue</button>
-                </form>
-                <div className="w-full flex items-center justify-center">
-                    <h3 className="font-Plus-Jakarta-Sans text-sm sm:text-base font-light text-(--primary-text) capitalize">
-                        for any question?
-                        <Link to={'/'}>
-                            <span className="text-(--primary-color) underline capitalize font-medium ms-1">help center</span>
-                        </Link>
-                    </h3>
-                </div>
-            </div>
-            <div className="hidden lg:block lg:w-[50%] h-full bg-[url(/public3.png)] rounded-tl-4xl rounded-bl-4xl shadow-(--primary-text)"></div>
-        </section>
-    )
+		event.target.reset();
+		submitButton.disabled = false;
+	};
+
+	if (isLoading) return <Loader />;
+
+	return (
+		<section className="min-h-screen w-full bg-(--bg-color) lg:grid lg:grid-cols-[minmax(420px,46%)_minmax(0,54%)]">
+			<div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
+				<div className="w-full max-w-[480px]">
+					<Link
+						to="/signin"
+						className="mb-8 inline-flex items-center gap-2 font-Plus-Jakarta-Sans text-sm font-medium text-(--secondary-text) transition hover:text-(--primary-text)"
+					>
+						<span aria-hidden="true">←</span> Back to
+						sign in
+					</Link>
+
+					<p className="mb-2 font-Plus-Jakarta-Sans text-sm font-semibold uppercase text-(--primary-color)">
+						Security update
+					</p>
+					<h1 className="font-Playfair text-4xl font-semibold text-(--primary-text) sm:text-5xl">
+						Reset password
+					</h1>
+					<p className="mb-8 mt-3 font-Plus-Jakarta-Sans text-base leading-7 text-(--secondary-text)">
+						Create a strong new password to secure your
+						account.
+					</p>
+
+					<form
+						onSubmit={handleSubmit}
+						className="space-y-5"
+					>
+						<div>
+							<label
+								htmlFor="newPass"
+								className="mb-2 block font-Plus-Jakarta-Sans text-sm font-medium text-(--primary-text)"
+							>
+								New password
+							</label>
+							<div className="relative">
+								<input
+									type={
+										showPassword
+											? "text"
+											: "password"
+									}
+									name="newPass"
+									id="newPass"
+									placeholder="Enter a new password"
+									autoComplete="new-password"
+									className="h-13 w-full rounded-xl border border-white/10 bg-white/[0.055] px-4 pr-16 font-Plus-Jakarta-Sans text-base text-(--primary-text) outline-none transition placeholder:text-(--tertiary-color)/70 focus:border-(--primary-color) focus:ring-2 focus:ring-(--primary-color)/20"
+								/>
+								<button
+									type="button"
+									onClick={() =>
+										setShowPassword(
+											(visible) =>
+												!visible,
+										)
+									}
+									className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-Plus-Jakarta-Sans text-xs font-semibold text-(--secondary-text)"
+									aria-label={
+										showPassword
+											? "Hide password"
+											: "Show password"
+									}
+								>
+									{showPassword
+										? "Hide"
+										: "Show"}
+								</button>
+							</div>
+						</div>
+
+						<div>
+							<label
+								htmlFor="confirmPass"
+								className="mb-2 block font-Plus-Jakarta-Sans text-sm font-medium text-(--primary-text)"
+							>
+								Confirm password
+							</label>
+							<div className="relative">
+								<input
+									type={
+										showConfirmation
+											? "text"
+											: "password"
+									}
+									name="confirmPass"
+									id="confirmPass"
+									placeholder="Confirm your password"
+									autoComplete="new-password"
+									className="h-13 w-full rounded-xl border border-white/10 bg-white/[0.055] px-4 pr-16 font-Plus-Jakarta-Sans text-base text-(--primary-text) outline-none transition placeholder:text-(--tertiary-color)/70 focus:border-(--primary-color) focus:ring-2 focus:ring-(--primary-color)/20"
+								/>
+								<button
+									type="button"
+									onClick={() =>
+										setShowConfirmation(
+											(visible) =>
+												!visible,
+										)
+									}
+									className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-Plus-Jakarta-Sans text-xs font-semibold text-(--secondary-text)"
+									aria-label={
+										showConfirmation
+											? "Hide confirmation"
+											: "Show confirmation"
+									}
+								>
+									{showConfirmation
+										? "Hide"
+										: "Show"}
+								</button>
+							</div>
+						</div>
+
+						<button
+							type="submit"
+							className="h-13 w-full rounded-xl bg-(--primary-color) font-Plus-Jakarta-Sans text-base font-bold capitalize text-(--black-color) shadow-[0_12px_30px_rgba(81,194,6,0.12)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+						>
+							Update password
+						</button>
+					</form>
+
+					<p className="mt-6 text-center font-Plus-Jakarta-Sans text-sm text-(--secondary-text)">
+						Need help?{" "}
+						<Link
+							to="/"
+							className="font-semibold text-(--primary-color)"
+						>
+							Visit the help center
+						</Link>
+					</p>
+				</div>
+			</div>
+
+			<div className="relative hidden min-h-screen overflow-hidden lg:block">
+				<div className="absolute inset-0 bg-[url(/public3.png)] bg-cover bg-center"></div>
+				<div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(24,27,27,0.16),rgba(24,27,27,0.02)_50%,rgba(24,27,27,0.10))]"></div>
+				<div className="absolute bottom-8 left-8 right-8 border border-white/20 bg-(--black-color)/55 px-6 py-5 backdrop-blur-md">
+					<p className="font-Playfair text-2xl font-semibold text-white">
+						A secure return to home.
+					</p>
+					<p className="mt-1 font-Plus-Jakarta-Sans text-sm text-white/75">
+						Choose a strong password and continue your
+						journey.
+					</p>
+				</div>
+			</div>
+		</section>
+	);
 }
 
 export default Resetpassword;
