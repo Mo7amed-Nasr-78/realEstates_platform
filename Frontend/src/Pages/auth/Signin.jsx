@@ -1,33 +1,28 @@
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useProps } from "../../components/PropsProvider";
 import Alert from "../../components/Alert";
 import Loader from "../../components/Loader";
-import { FacebookProvider, Login } from 'react-facebook';
+import { FacebookProvider, Login } from "react-facebook";
 import { setAccessToken } from "../../../utils/axiosInstance";
 
 function Signin() {
-
+	const [showPassword, setShowPassword] = useState(false);
 	const navigate = useNavigate();
 	const location = useLocation();
-	const { 
-		user, 
-		setUser,
-		isLoading,
-	} 
-	= useProps();
+	const { user, setUser, isLoading } = useProps();
 
 	useEffect(() => {
 		if (user) {
 			navigate("/");
 		}
-	}, [user]);
+	}, [navigate, user]);
 
 	useEffect(() => {
 		if (location.state?.message) {
-			Alert('success', location.state.message);
+			Alert("success", location.state.message);
 		}
 	}, [location.state]);
 
@@ -39,7 +34,7 @@ function Signin() {
 		const password = event.target["password"].value.trim();
 
 		if (!email || !password) {
-			Alert('warning', 'please enter all fields first');
+			Alert("warning", "please enter all fields first");
 			event.target.lastChild.disabled = false;
 			event.target.reset();
 			return false;
@@ -47,36 +42,41 @@ function Signin() {
 
 		if (
 			!/^[a-zA-Z0-9._]+@(gmail|outlook|hotmail|live|yahoo|icloud|me)\.com$/.test(
-				email
+				email,
 			)
 		) {
-			Alert('warning', 'Please enter valid email');
+			Alert("warning", "Please enter valid email");
 			event.target.lastChild.disabled = false;
 			event.target.reset();
 			return false;
 		}
 
 		try {
-			const user = await axios.post(
-				`${import.meta.env.VITE_BACKEND_URL}/api/users/signin`,
-				{ 
-					email, 
-					password 
-				},
-				{
-					withCredentials: true
-				}
-			).then(async (res) => {
-				setAccessToken(res.data.accessToken);
-				const { data: { user } } = await axios.get(
-					`${import.meta.env.VITE_BACKEND_URL}/api/users/current`, {
-						headers: {
-							Authorization: `Bearer ${res.data.accessToken}`
-						}
-					}
-				);
-				return user;
-			});
+			const user = await axios
+				.post(
+					`${import.meta.env.VITE_BACKEND_URL}/api/users/signin`,
+					{
+						email,
+						password,
+					},
+					{
+						withCredentials: true,
+					},
+				)
+				.then(async (res) => {
+					setAccessToken(res.data.accessToken);
+					const {
+						data: { user },
+					} = await axios.get(
+						`${import.meta.env.VITE_BACKEND_URL}/api/users/current`,
+						{
+							headers: {
+								Authorization: `Bearer ${res.data.accessToken}`,
+							},
+						},
+					);
+					return user;
+				});
 
 			setUser(user);
 			setTimeout(() => {
@@ -84,7 +84,7 @@ function Signin() {
 			}, 1500);
 		} catch (err) {
 			if (err.response) {
-				Alert('error', err.response.data.message);
+				Alert("error", err.response.data.message);
 			} else {
 				Alert("error", err.message);
 			}
@@ -96,113 +96,181 @@ function Signin() {
 
 	const handleFacebookLogIn = async (response) => {
 		if (!response.authResponse) return;
-        try {
-            await axios.post(
-                `${import.meta.env.VITE_BACKEND_URL}/auth/facebook/callback`,
-                {
-                    facebookId: response.authResponse.userID,
-                    accessToken: response.authResponse.accessToken,
-                },
-            );
-        } catch (err) {
-            console.log(err);
-        } 
-    };
+		try {
+			await axios.post(
+				`${import.meta.env.VITE_BACKEND_URL}/auth/facebook/callback`,
+				{
+					facebookId: response.authResponse.userID,
+					accessToken: response.authResponse.accessToken,
+				},
+			);
+		} catch (err) {
+			console.log(err);
+		}
+	};
 
-	if (isLoading) return <Loader />
+	if (isLoading) return <Loader />;
 
 	return (
-		<section className="w-full h-screen flex items-center justify-center lg:justify-between bg-(--bg-color)">
-			<div className="w-full md:w-3/4 lg:w-1/2 h-full flex-col flex items-start justify-center px-5 md:px-10 lg:px-14 xl:px-20">
-				<h1 className="text-5xl sm:text-6xl md:text-5xl font-Playfair text-(--primary-text) capitalize font-semibold mb-3 text-start">sign in</h1>
-				<h3 className="w-full md:w-[90%] xl:w-[80%] font-Plus-Jakarta-Sans md:text-lg font-light text-(--secondary-text) mb-6 capitalize">
-					Welcome back! Sign in to continue your journey
-					toward finding the perfect home.
-				</h3>
-				<form
-					onSubmit={handleSubmit}
-					className="w-full flex flex-col items-start mb-4"
-				>
-					<label
-						htmlFor="email"
-						className="font-Plus-Jakarta-Sans text-xl font-normal text-(--primary-text) capitalize mb-2"
+		<section className="min-h-screen w-full bg-(--bg-color) lg:grid lg:grid-cols-[minmax(420px,46%)_minmax(0,54%)]">
+			<div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
+				<div className="w-full max-w-[480px]">
+					<p className="mb-2 font-Plus-Jakarta-Sans text-sm font-semibold uppercase text-(--primary-color)">
+						Welcome back
+					</p>
+					<h1 className="font-Playfair text-4xl font-semibold text-(--primary-text) sm:text-5xl">
+						Sign in
+					</h1>
+					<p className="mb-8 mt-3 font-Plus-Jakarta-Sans text-base leading-7 text-(--secondary-text)">
+						Continue your journey toward finding the
+						perfect home.
+					</p>
+					<form
+						onSubmit={handleSubmit}
+						className="space-y-5"
 					>
-						email:
-					</label>
-					<input
-						type="email"
-						name="email"
-						id="email"
-						placeholder="Enter Your Email"
-						className="h-13 w-full rounded-[20px] px-4 sm:px-6 bg-[#676e80bd]/25 text-lg text-(--primary-text) placeholder:font-light placeholder:text-(--tertiary-color) mb-4 focus:outline-2 focus:outline-(--primary-color)"
-						autoComplete="on"
-					/>
-					<label
-						htmlFor="password"
-						className="font-Plus-Jakarta-Sans text-xl font-normal text-(--primary-text) capitalize mb-2"
-					>
-						Password:
-					</label>
-					<input
-						type="password"
-						name="password"
-						id="password"
-						placeholder="Enter Your Password"
-						className="h-13 w-full rounded-[20px] px-4 sm:px-6 bg-[#676e80bd]/25 text-lg text-(--primary-text) placeholder:font-light placeholder:text-(--tertiary-color)  mb-6 focus:outline-2 focus:outline-(--primary-color)"
-						autoComplete="on"
-					/>
-					<button
-						type="submit"
-						className="w-full px-10 py-2.5 sm:py-3 rounded-[20px] bg-(--primary-color) text-lg sm:text-xl font-Playfair font-bold capitalize text-(--black-color) cursor-pointer transition duration-300 ease-in-out hover:scale-95"
-					>
-						sign in
-					</button>
-				</form>
-				<div className="w-full flex items-center justify-between">
-					<h3 className="font-Plus-Jakarta-Sans text-sm sm:text-base font-light text-(--primary-text) capitalize">
-						create an account?
-						<Link to={"/role"}>
-							<span className="text-(--primary-color) underline capitalize font-medium ms-1">
-								sign up
-							</span>
-						</Link>
-					</h3>
-					<Link to={"/forgetpassword"}>
-						<span className="font-Plus-Jakarta-Sans text-sm sm:text-base text-(--primary-color) underline capitalize font-medium ms-1">
-							forget password
-						</span>
-					</Link>
-				</div>
-				<div className="w-full flex items-center justify-between my-2">
-					<span className="h-[1px] w-[50%] rounded-full bg-(--primary-text)"></span>
-					<h4 className="font-Plus-Jakarta-Sans text-lg text-(--primary-text) font-medium capitalize px-4">
-						or
-					</h4>
-					<span className="h-[1px] w-[50%] rounded-full bg-(--primary-text)"></span>
-				</div>
-				<div className="w-full flex items-center justify-between gap-4 sm:gap-10">
-					<Link to={`${import.meta.env.VITE_BACKEND_URL}/auth/google`} className="w-1/2">
-						<button className="w-full h-13 bg-[#363C4D] flex items-center justify-center gap-2 rounded-[20px] cursor-pointer transition duration-300 ease-in-out hover:scale-95">
-							<img src="/google.svg" alt="icon" />
-							<h4 className="text-base font-Plus-Jakarta-Sans font-medium capitalize text-(--primary-text)">
-								google
-							</h4>
+						<div>
+							<label
+								htmlFor="email"
+								className="mb-2 block font-Plus-Jakarta-Sans text-sm font-medium text-(--primary-text)"
+							>
+								Email address
+							</label>
+							<input
+								type="email"
+								name="email"
+								id="email"
+								placeholder="you@example.com"
+								className="h-13 w-full rounded-xl border border-white/10 bg-white/[0.055] px-4 font-Plus-Jakarta-Sans text-base text-(--primary-text) outline-none transition placeholder:text-(--tertiary-color)/70 focus:border-(--primary-color) focus:ring-2 focus:ring-(--primary-color)/20"
+								autoComplete="email"
+							/>
+						</div>
+						<div>
+							<div className="mb-2 flex items-center justify-between">
+								<label
+									htmlFor="password"
+									className="font-Plus-Jakarta-Sans text-sm font-medium text-(--primary-text)"
+								>
+									Password
+								</label>
+								<Link
+									to="/forgetpassword"
+									className="font-Plus-Jakarta-Sans text-sm font-medium text-(--primary-color)"
+								>
+									Forgot password?
+								</Link>
+							</div>
+							<div className="relative">
+								<input
+									type={
+										showPassword
+											? "text"
+											: "password"
+									}
+									name="password"
+									id="password"
+									placeholder="Enter your password"
+									className="h-13 w-full rounded-xl border border-white/10 bg-white/[0.055] px-4 pr-16 font-Plus-Jakarta-Sans text-base text-(--primary-text) outline-none transition placeholder:text-(--tertiary-color)/70 focus:border-(--primary-color) focus:ring-2 focus:ring-(--primary-color)/20"
+									autoComplete="current-password"
+								/>
+								<button
+									type="button"
+									onClick={() =>
+										setShowPassword(
+											(visible) =>
+												!visible,
+										)
+									}
+									className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-Plus-Jakarta-Sans text-xs font-semibold text-(--secondary-text)"
+									aria-label={
+										showPassword
+											? "Hide password"
+											: "Show password"
+									}
+								>
+									{showPassword
+										? "Hide"
+										: "Show"}
+								</button>
+							</div>
+						</div>
+						<button
+							type="submit"
+							className="h-13 w-full rounded-xl bg-(--primary-color) font-Plus-Jakarta-Sans text-base font-bold capitalize text-(--black-color) shadow-[0_12px_30px_rgba(81,194,6,0.12)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0"
+						>
+							Sign in
 						</button>
-					</Link>
-					<FacebookProvider appId={import.meta.env.VITE_FACEBOOK_APP_ID} >
-                        <Login
-                            scope={['public_profile', 'email']}
-                            onSuccess={handleFacebookLogIn}
-                            onError={(err) => console.error(err)}
-                            className="w-1/2 h-13 bg-[#363C4D] flex items-center justify-center gap-2 rounded-[20px] cursor-pointer transition duration-300 ease-in-out hover:scale-95"
-                        >
-                            <img src="/facebook.svg" alt="icon" />
-                            <h4 className="text-base font-Plus-Jakarta-Sans font-medium capitalize text-(--primary-text)">facebook</h4>
-                        </Login>
-                    </FacebookProvider>
+					</form>
+					<p className="mt-6 text-center font-Plus-Jakarta-Sans text-sm text-(--secondary-text)">
+						New to Real Estates?{" "}
+						<Link
+							to="/role"
+							className="font-semibold text-(--primary-color)"
+						>
+							Create an account
+						</Link>
+					</p>
+					<div className="my-7 flex items-center gap-4">
+						<span className="h-px flex-1 bg-white/10"></span>
+						<span className="font-Plus-Jakarta-Sans text-xs font-medium uppercase text-(--secondary-text)">
+							Or continue with
+						</span>
+						<span className="h-px flex-1 bg-white/10"></span>
+					</div>
+					<div className="grid grid-cols-2 gap-3">
+						<a
+							href={`${import.meta.env.VITE_BACKEND_URL}/auth/google`}
+							className="h-13 flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.055] font-Plus-Jakarta-Sans text-sm font-semibold text-(--primary-text) transition hover:border-white/20 hover:bg-white/[0.08]"
+						>
+							<img
+								src="/google.svg"
+								alt=""
+								className="h-5 w-5"
+							/>
+							Google
+						</a>
+						<FacebookProvider
+							appId={
+								import.meta.env
+									.VITE_FACEBOOK_APP_ID
+							}
+						>
+							<Login
+								scope={[
+									"public_profile",
+									"email",
+								]}
+								onSuccess={handleFacebookLogIn}
+								onError={(err) =>
+									console.error(err)
+								}
+								className="h-13 w-full flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.055] font-Plus-Jakarta-Sans text-sm font-semibold text-(--primary-text) transition hover:border-white/20 hover:bg-white/[0.08]"
+							>
+								<img
+									src="/facebook.svg"
+									alt=""
+									className="h-5 w-5"
+								/>
+								Facebook
+							</Login>
+						</FacebookProvider>
+					</div>
 				</div>
 			</div>
-			<div className="hidden lg:block w-[50%] h-full bg-[url(/public1.png)] rounded-tl-4xl rounded-bl-4xl shadow-(--primary-text)"></div>
+
+			<div className="relative hidden min-h-screen overflow-hidden lg:block">
+				<div className="absolute inset-0 bg-[url(/public1.png)] bg-cover bg-center"></div>
+				<div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(24,27,27,0.18),rgba(24,27,27,0.02)_45%,rgba(24,27,27,0.12))]"></div>
+				<div className="absolute bottom-8 left-8 right-8 border border-white/20 bg-(--black-color)/55 px-6 py-5 backdrop-blur-md">
+					<p className="font-Playfair text-2xl font-semibold text-white">
+						Find a place that feels like yours.
+					</p>
+					<p className="mt-1 font-Plus-Jakarta-Sans text-sm text-white/75">
+						Explore exceptional homes in exceptional
+						locations.
+					</p>
+				</div>
+			</div>
 		</section>
 	);
 }

@@ -1,18 +1,24 @@
 import env from 'dotenv';
+import jwt from 'jsonwebtoken';
+
 env.config();
-let clients = new Map();
+const clients = new Map();
 
-export const initSse = async (req, res) => {
-    const accessToken = req.query.accessToken || '';
-    let userId = '';
+export const initSse = (req, res) => {
+    const accessToken = req.query.accessToken;
 
-    try {
-        const payload = JSON.parse(atob(accessToken.split(".")[1]));
-        userId = payload.id;
-    } catch {
-        res.status(401);
-        throw new Error('Unauthorized');
+    if (!accessToken) {
+        return res.status(401).json({ status: 401, message: 'Unauthorized' });
     }
+
+    let payload;
+    try {
+        payload = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET);
+    } catch {
+        return res.status(401).json({ status: 401, message: 'Unauthorized' });
+    }
+
+    const userId = String(payload.id);
 
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
@@ -36,9 +42,5 @@ export const initSse = async (req, res) => {
 }
 
 export function getSseClients() {
-    if (clients.length < 1) {
-        throw new Error('no clients connected');
-    }
-
     return clients;
 }

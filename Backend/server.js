@@ -8,6 +8,8 @@ import errorHandling from "./middlewares/errorHandling.js";
 import { v2 as cloudinary } from "cloudinary";
 import { init } from "./config/socket.io.js";
 import compression from "compression";
+import { apiReference } from "@scalar/express-api-reference";
+import openApiDocument from "./config/openApi.js";
 // Routes
 import authRouter from "./routes/Auth.js";
 import userRouter from "./routes/User.js";
@@ -55,6 +57,12 @@ function shouldCompress(req, res) {
 }
 
 app.use(compression({ filter: shouldCompress }));
+
+// API reference
+app.get("/openapi.json", (req, res) => {
+	res.json(openApiDocument);
+});
+app.use("/reference", apiReference({ url: "/openapi.json" }));
 
 // Routes
 app.use("/api/users", userRouter);

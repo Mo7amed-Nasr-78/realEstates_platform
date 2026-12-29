@@ -25,6 +25,7 @@ const AddProperty = React.lazy(() => import("./Pages/AddProperty"));
 const PropertyDetails = React.lazy(() => import("./Pages/PropertyDetails"));
 const ProfileDetails = React.lazy(() => import("./Pages/ProfileDetails"));
 const Bookings = React.lazy(() => import("./Pages/Bookings"));
+const Notifications = React.lazy(() => import("./Pages/Notifications"));
 import ChatList from "./components/ChatList";
 import Chat from "./components/Chat";
 import MessagesLayout from "./Pages/MessagesLayout";
@@ -92,25 +93,32 @@ function App() {
 		});
 
 		// Sse
-		const sse = initSSE(
-			`${import.meta.env.VITE_BACKEND_URL}/events?accessToken=${privateHttpClient.getAccessToken()}`,
-		);
+		const accessToken = privateHttpClient.getAccessToken();
+		const sse = accessToken
+			? initSSE(
+					`${import.meta.env.VITE_BACKEND_URL}/events?accessToken=${encodeURIComponent(accessToken)}`,
+				)
+			: null;
 
 		const handleNotification = (event) => {
 			const newNotification = JSON.parse(event.data);
 			setNewNotification(newNotification);
 		};
 
-		sse.addEventListener("newNotification", handleNotification);
+		if (sse) {
+			sse.addEventListener("newNotification", handleNotification);
+		}
 
 		// That is gonna run on app end
 		return () => {
 			socket.disconnect();
-			sse.removeEventListener(
-				"newNotification",
-				handleNotification,
-			);
-			sse.close();
+			if (sse) {
+				sse.removeEventListener(
+					"newNotification",
+					handleNotification,
+				);
+				sse.close();
+			}
 		};
 	}, [user]);
 
@@ -186,6 +194,17 @@ function App() {
 							user={user}
 						>
 							<Bookings />
+						</ProtectedRoute>
+					}
+				></Route>
+				<Route
+					path="/notifications"
+					element={
+						<ProtectedRoute
+							isLoading={isLoading}
+							user={user}
+						>
+							<Notifications />
 						</ProtectedRoute>
 					}
 				></Route>

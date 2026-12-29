@@ -12,6 +12,7 @@
     "author": "Mohamed_Nasr",
     "license": "MIT",
     "dependencies": {
+        "@scalar/express-api-reference": "^0.8.48",
         "axios": "^1.9.0",
         "bcrypt": "^6.0.0",
         "cloudinary": "^2.7.0",
